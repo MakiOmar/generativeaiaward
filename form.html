@@ -1,0 +1,67 @@
+<link rel="stylesheet" href="/entry.css">
+<div class="work">
+<div class="bar"><div><strong id="ref"></strong><small id="saved" role="status">Draft only · No submission</small></div><div class="utilities"><button id="save">Save & continue later</button><button id="restore">Open draft</button><input hidden type="file" id="source" accept=".json"><button id="clear">Clear draft</button></div></div>
+<p id="notice" role="status">Use sample data. This browser saves draft text on this device. Reattach files after reopening. No emails, submissions or payments are sent.</p>
+<div id="steps" aria-label="Application steps"></div>
+<small id="progressLabel"></small><progress id="meter" max="5" value="1" aria-label="Current step"></progress>
+<div id="switcher"><label>Current project<select id="which"></select></label><button id="add">+ Add another entry</button><button id="remove">Remove project</button></div>
+<form id="entry" novalidate>
+<section>
+<h2>Organization information</h2><p>Use your organization’s official name as it should appear on the award. All fields are required unless marked optional.</p>
+<div class="fields">
+<label>Organization name<input required name="organization" autocomplete="organization"></label>
+<label>Country<input required name="country" autocomplete="country-name"></label>
+<label>City<input required name="city" autocomplete="address-level2"></label>
+<label>Organization website<input required name="website" type="url" placeholder="https://example.org"></label>
+<label>Organization type<select required name="type"><option value="">Select type</option><option>Private company</option><option>Startup</option><option>Government</option><option>University or research institute</option><option>Nonprofit</option><option>Other</option></select></label>
+<label>Industry / sector<input required name="industry"></label>
+<label>Organization size (optional)<select name="size"><option value="">Select employee count</option><option>1 to 49</option><option>50 to 249</option><option>250 to 999</option><option>1,000 or more</option></select></label>
+<label>Organization logo (optional)<input type="file" id="logo" accept="image/png,image/jpeg,image/webp"><small>PNG, JPG or WebP · Up to 30 MB</small></label>
+</div></section>
+<section hidden>
+<h2>Contact information</h2><p>Use the details of the person responsible for this application.</p>
+<div class="fields">
+<label>First name<input name="first" required autocomplete="given-name"></label>
+<label>Last name<input name="last" required autocomplete="family-name"></label>
+<label>Job title<input name="title" required autocomplete="organization-title"></label>
+<label>Department (optional)<input name="department"></label>
+<label>Official email address<input name="email" required type="email" autocomplete="email"></label>
+<label>Phone number with country code<input name="phone" required type="tel" autocomplete="tel" placeholder="+971 50 123 4567"></label>
+<label>Alternative email (optional)<input name="alternate" type="email"></label>
+<label>How did you hear about us? (optional)<select name="channel"><option value="">Select source</option><option>Search engine</option><option>LinkedIn</option><option>Email</option><option>Colleague or referral</option><option>Previous participation</option><option>Event</option><option>Other</option></select></label>
+</div></section>
+<section hidden>
+<h2>Award entry</h2><p>Choose one category for this project. Enter all responses in English.</p>
+<div class="fields">
+<label>Entry route<select name="route" required><option value="">Select route</option><option>Solution providers</option><option>Implementers</option></select></label>
+<label>Award category<select name="category" required></select></label>
+<label class="wide">Project / solution name<input name="project" required></label>
+<label class="wide">Project summary<textarea name="summary" required rows="5" data-limit="100"></textarea><output></output><small>For publication if selected. Exclude confidential information. This summary is separate from your five answers.</small></label>
+</div></section>
+<section hidden>
+<h2>Assessment & evidence</h2><p>Write in English. Include a source for each major claim. Mark confidential evidence clearly.</p>
+<div id="total"></div>
+QUESTIONS
+<h3>Supporting evidence</h3>
+<p>Attach one PDF (maximum 30 MB). You may include external links in the PDF if needed. Files stay in this tab only.</p>
+<div class="fields"><label>Evidence PDF<input type="file" id="pdf" required accept="application/pdf,.pdf"></label><label>Video URL (optional)<input name="video" type="url" placeholder="https://"></label></div>
+</section>
+<section hidden>
+<h2>Review & payment</h2>
+<p>Check all projects and your contact details. Select Edit to make changes.</p>
+<div id="review"></div>
+<div class="bill"><h3>Estimated entry fees · USD</h3>
+<label>Entry period<select id="period"><option value="early">Early · 1 January to 31 March 2027</option><option value="standard">Standard · 1 April to 30 June 2027</option></select></label>
+<div id="feesCalc" aria-live="polite"></div>
+<p>Payment is online only. Fees are non-refundable once paid. Both deadlines fall at 23:59 GMT. The payment date determines the applicable rate.</p></div>
+<label class="agree"><input type="checkbox" id="truth">I confirm the information is accurate and I have permission to submit the materials.</label>
+<label class="agree"><input type="checkbox" id="terms">I agree to the <a href="/terms-and-conditions/" target="_blank">terms and conditions</a> and have read the <a href="/privacy-policy/" target="_blank">privacy policy</a>.</label>
+<p id="ready" role="status"></p>
+<button type="button" class="primary" disabled>Online payment unavailable in preview</button>
+</section>
+</form>
+<p id="error" role="alert"></p>
+<div class="controls"><button id="back">← Back</button><button id="download">Download application</button><button id="next" class="primary">Continue →</button></div>
+<p class="footnote">Download a readable copy for review or use Save & continue later to export an editable draft. Both include contact details. Keep the files private. <a href="/worksheet.txt" download>Blank worksheet</a></p>
+</div>
+<script src="/entry.js" defer></script>
