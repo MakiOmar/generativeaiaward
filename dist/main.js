@@ -21,7 +21,7 @@ function showWinners(){
    element.textContent=value;
    card.append(element);
   }
-  const heading=card.querySelector("h3"),anchor=document.createElement("a");anchor.href="/winners/2026/"+name.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/-$/,"")+"/";anchor.textContent=name;heading.replaceChildren(anchor);
+  const heading=card.querySelector("h3"),anchor=document.createElement("a");anchor.href="./winners/2026/"+name.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/-$/,"")+"/";anchor.textContent=name;heading.replaceChildren(anchor);
   gallery.append(card);
  }
 }

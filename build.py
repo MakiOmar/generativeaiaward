@@ -1,6 +1,27 @@
 from pathlib import Path
 import html,re,json,math
 out=Path('dist')
+import posixpath
+def relativize(markup,path):
+    # Rewrite root-absolute internal URLs as paths relative to the page being written,
+    # so the same file works at a domain root or inside a subfolder.
+    depth=0 if path in ('','404') else path.count('/')+1
+    here='/'.join(['_']*depth) or '.'
+    def one(url):
+        if not url.startswith('/') or url.startswith('//'):return url
+        core,tail=re.match(r'^([^?#]*)(.*)$',url).groups()
+        target=core[1:]
+        if target=='' or target.endswith('/'):
+            rel=posixpath.relpath(target.rstrip('/') or '.',here)
+            if rel=='.':rel='./'
+            elif not rel.startswith('.'):rel='./'+rel
+            if not rel.endswith('/'):rel+='/'
+            return rel+tail
+        rel=posixpath.relpath(target,here)
+        return (rel if rel.startswith('.') else './'+rel)+tail
+    def attr(m):return m.group(1)+'="'+one(m.group(2))+'"'
+    markup=re.sub(r'(href|src)="([^"]*)"',attr,markup)
+    return re.sub(r'url=(/[^"\';,]*)',lambda m:'url='+one(m.group(1)),markup)
 src=Path('home.html').read_text().splitlines()
 def part(a,b):return '\n'.join(src[a:b+1]).replace('href="worksheet','href="/worksheet').replace('href="ggaia','href="/ggaia')
 A='about'
@@ -39,7 +60,7 @@ def page(path,title,intro,content,tag='Cycle five · 2027',parent=None):
     target=out/path/'index.html' if path!='404' else out/'404.html'
     target.parent.mkdir(exist_ok=True,parents=True)
     desc=html.escape(html.unescape(re.sub('<[^>]*>','',intro)))
-    target.write_text(f'<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{title} | Global Generative AI Award</title><meta name="description" content="{desc}"><meta name="robots" content="noindex"><link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/pages.css"></head><body><a class="skip" href="#top">Skip to content</a>'+head+'<main id="top">'+banner+content+'</main>'+foot+'<script src="/main.js"></script><script src="/site.js"></script>'+('' if path else '<script src="/orbit.js"></script>')+'</body></html>')
+    target.write_text(relativize(f'<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{title} | Global Generative AI Award</title><meta name="description" content="{desc}"><meta name="robots" content="noindex"><link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/pages.css"></head><body><a class="skip" href="#top">Skip to content</a>'+head+'<main id="top">'+banner+content+'</main>'+foot+'<script src="/main.js"></script><script src="/site.js"></script>'+('' if path else '<script src="/orbit.js"></script>')+'</body></html>',path))
 def rows(items):
     return ''.join(f'<div class="row"><h3>{a}</h3><div>{b}</div></div>' for a,b in items)
 def block(title,items,buttons=''):
@@ -139,7 +160,7 @@ page(T,'Terms & conditions','Draft for organizer review. Final terms must be con
 page(R,'Privacy policy','This notice describes the preview. The organizer must confirm the full privacy policy before collecting entries.',block('Using the preview',[('Entry drafts','Draft text and contact details are saved automatically in this browser on this device. Anyone using this browser profile may see them. Use sample data only. Clear the draft in the editor when finished. Selected files are temporary and excluded from saved drafts. Delete any downloads separately. The preview does not send entries to the award team.'),('Contact enquiries','Sending a message from your email app shares your email address and message with the team so they can respond.'),('Hosting & links','Hosting services may process technical request data. External services such as LinkedIn operate under their own privacy policies.'),('Before applications open','The final notice must describe who handles entry information, payment processing, retention periods, data transfers and privacy rights.'),('Privacy enquiries','Email <a href="mailto:info@generativeaiawards.com">info@generativeaiawards.com</a> about access, correction or deletion.')],cta(H,'Contact the team',T,'Terms & conditions')),'Draft · For review')
 page('404','Page unavailable','Return to the award or find entry information.',cta('','Home',E,'Entry guide'),'404')
 (out/'assessment-process').mkdir(exist_ok=True)
-(out/'assessment-process/index.html').write_text('<!doctype html><html lang="en"><meta charset="utf-8"><meta name="robots" content="noindex"><meta http-equiv="refresh" content="0;url=/award-criteria/#process"><title>Assessment process</title><a href="/award-criteria/#process">View the judging process</a></html>')
+(out/'assessment-process/index.html').write_text(relativize('<!doctype html><html lang="en"><meta charset="utf-8"><meta name="robots" content="noindex"><meta http-equiv="refresh" content="0;url=/award-criteria/#process"><title>Assessment process</title><a href="/award-criteria/#process">View the judging process</a></html>','assessment-process'))
 questions=''
 for i,(name,prompt) in enumerate(re.findall('<h3>(.*?)</h3><p>(.*?)</p>',part(83,87))):
     limit=[200,150,150,150,100][i]
