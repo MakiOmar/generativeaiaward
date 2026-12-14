@@ -1,29 +1,8 @@
 from pathlib import Path
 import html,re,json,math
 out=Path('dist')
-import posixpath
-def relativize(markup,path):
-    # Rewrite root-absolute internal URLs as paths relative to the page being written,
-    # so the same file works at a domain root or inside a subfolder.
-    depth=0 if path in ('','404') else path.count('/')+1
-    here='/'.join(['_']*depth) or '.'
-    def one(url):
-        if not url.startswith('/') or url.startswith('//'):return url
-        core,tail=re.match(r'^([^?#]*)(.*)$',url).groups()
-        target=core[1:]
-        if target=='' or target.endswith('/'):
-            rel=posixpath.relpath(target.rstrip('/') or '.',here)
-            if rel=='.':rel='./'
-            elif not rel.startswith('.'):rel='./'+rel
-            if not rel.endswith('/'):rel+='/'
-            return rel+tail
-        rel=posixpath.relpath(target,here)
-        return (rel if rel.startswith('.') else './'+rel)+tail
-    def attr(m):return m.group(1)+'="'+one(m.group(2))+'"'
-    markup=re.sub(r'(href|src)="([^"]*)"',attr,markup)
-    return re.sub(r'url=(/[^"\';,]*)',lambda m:'url='+one(m.group(1)),markup)
 src=Path('home.html').read_text().splitlines()
-def part(a,b):return '\n'.join(src[a:b+1]).replace('href="worksheet','href="/worksheet').replace('href="ggaia','href="/ggaia')
+def part(a,b):return '\n'.join(src[a:b+1])
 A='about'
 B='benefits-for-winners'
 C='award-categories'
@@ -38,7 +17,7 @@ H='contact'
 years={2026:'fourth-cycle-winners',2025:'third-cycle-winners',2024:'second-cycle-winners',2023:'first-cycle-winners'}
 groups=[('The award',[(A,'About the award'),(B,'Why enter'),(H,'Contact')]),('Categories',[(C,'All categories'),(C+'/#provider','Solution providers'),(C+'/#implementer','Implementers')]),('How to enter',[(E,'Entry guide'),(E+'/#eligibility','Eligibility'),(E+'/#fees','Entry fees'),(E+'/#dates','Key dates'),(F,'FAQs')]),('Judging',[(J,'Criteria & weights'),(J+'/#process','Selection process')]),('Winners',[(W,'All winners')]+[(v,str(k)+' winners') for k,v in years.items()])]
 def link(path,label,cls=''):
-    url='/'+path+('/' if path and '#' not in path else '')
+    url='./'+path+('/' if path and '#' not in path else '')
     return f'<a class="{cls}" href="{url}">{label}</a>'
 def cta(p=D,t='Prepare an entry',q=E,u='Entry guide'):
     return '<div class="actions end">'+link(p,t,'primary')+link(q,u,'under')+'</div>'
@@ -54,13 +33,13 @@ def page(path,title,intro,content,tag='Cycle five · 2027',parent=None):
     for name,items in groups:
         act='current' if any(path.split('/')[0]==t[0] for t in items) else ''
         nav+=f'<div class="group {act}">'+link(items[0][0],name)+f'<button class="expand" aria-label="{name} menu" aria-expanded="false">⌄</button><div class="submenu" hidden>'+''.join(link(*t) for t in items)+'</div></div>'
-    head='<header><a href="/" aria-label="Global Generative AI Award home"><img src="/brand.webp" alt="Global Generative AI Award"></a><button id="toggle" aria-expanded="false" aria-controls="menu">Menu ☰</button><nav id="menu" aria-label="Main navigation">'+nav+'</nav>'+link(D,'Prepare entry','primary')+'</header>'
+    head='<header><a href="./" aria-label="Global Generative AI Award home"><img src="./brand.webp" alt="Global Generative AI Award"></a><button id="toggle" aria-expanded="false" aria-controls="menu">Menu ☰</button><nav id="menu" aria-label="Main navigation">'+nav+'</nav>'+link(D,'Prepare entry','primary')+'</header>'
     crumbs=link('','Home')+(' / '+link(*parent) if parent else '')
     banner=f'<div class="trail">{crumbs} / {title}</div><div class="banner"><div><span class="kicker">{tag.upper()}</span><h1>{title}</h1><p>{intro}</p></div>{art(sum(map(ord,path))%9)}</div>' if path else ''
     target=out/path/'index.html' if path!='404' else out/'404.html'
     target.parent.mkdir(exist_ok=True,parents=True)
     desc=html.escape(html.unescape(re.sub('<[^>]*>','',intro)))
-    target.write_text(relativize(f'<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{title} | Global Generative AI Award</title><meta name="description" content="{desc}"><meta name="robots" content="noindex"><link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/pages.css"></head><body><a class="skip" href="#top">Skip to content</a>'+head+'<main id="top">'+banner+content+'</main>'+foot+'<script src="/main.js"></script><script src="/site.js"></script>'+('' if path else '<script src="/orbit.js"></script>')+'</body></html>',path))
+    target.write_text(f'<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{title} | Global Generative AI Award</title><meta name="description" content="{desc}"><meta name="robots" content="noindex"><link rel="stylesheet" href="./style.css"><link rel="stylesheet" href="./pages.css"></head><body><a class="skip" href="#top">Skip to content</a>'+head+'<main id="top">'+banner+content+'</main>'+foot+'<script src="./main.js"></script><script src="./site.js"></script>'+('' if path else '<script src="./orbit.js"></script>')+'</body></html>')
 def rows(items):
     return ''.join(f'<div class="row"><h3>{a}</h3><div>{b}</div></div>' for a,b in items)
 def block(title,items,buttons=''):
@@ -79,13 +58,13 @@ for i,((name,desc),slug,(example,measure,proof)) in enumerate(zip(cats,slugs,exa
     route='Solution providers' if i<3 else 'Implementers'
     path=C+'/'+slug
     if i in [0,3]:cards+=f'<h2 id="{"provider" if i==0 else "implementer"}">{route}</h2>'
-    cards+=f'<a class="category" href="/{path}/"><b>0{i+1}</b><span><strong>{name}</strong>{desc}</span><i>↗</i></a>'
-    page(path,name,desc,block('Building your case',[('Illustrative project',example),('Measures to consider',measure),('Evidence to prepare',proof),('Check the fit','Choose this category if your strongest evidence concerns '+('the product’s capabilities for users.' if i<3 else 'the results of adoption in your organization.')+' A joint project needs one entry in a single category.')],f'<div class="actions end"><a class="primary" href="/apply-now/?category={slug}">Draft in this category</a>'+link(J,'Review scoring','under')+'</div>'),route+' · 2027 proposal',(C,'Categories'))
+    cards+=f'<a class="category" href="./{path}/"><b>0{i+1}</b><span><strong>{name}</strong>{desc}</span><i>↗</i></a>'
+    page(path,name,desc,block('Building your case',[('Illustrative project',example),('Measures to consider',measure),('Evidence to prepare',proof),('Check the fit','Choose this category if your strongest evidence concerns '+('the product’s capabilities for users.' if i<3 else 'the results of adoption in your organization.')+' A joint project needs one entry in a single category.')],f'<div class="actions end"><a class="primary" href="./apply-now/?category={slug}">Draft in this category</a>'+link(J,'Review scoring','under')+'</div>'),route+' · 2027 proposal',(C,'Categories'))
 page(C,'Award categories','Choose a product if you built the solution for others. Choose an implementation if you want judges to assess what changed in your organization.','<section class="catalog">'+cards+cta(E,'How to enter',H,'Ask about category fit')+'</section>','2027 proposal · Two routes')
 dates=part(12,33)
 score=part(72,96)
 guide=part(97,132)
-home=part(2,132).replace('<main id="top">','').replace('href="#categories"','href="/award-categories/"').replace('href="#guide"','href="/apply-now/"').replace('href="#assessment"','href="/award-criteria/"')
+home=part(2,132).replace('<main id="top">','').replace('href="#categories"','href="./award-categories/"').replace('href="#guide"','href="./apply-now/"').replace('href="#assessment"','href="./award-criteria/"')
 for i,(name,desc) in enumerate(cats): home=home.replace('<dt>'+name+'</dt>','<dt>'+link(C+'/'+slugs[i],name)+'</dt>')
 for marker,buttons in [('categories',cta(C,'Explore all categories',E+'/#fees','Fees & deadlines')),('winners',cta(W,'Browse all winners',years[2026],'2026 results')),('assessment',cta(J,'Explore judging criteria',J+'/#process','Selection process')),('guide',cta(E,'Full entry guide',F,'FAQs'))]:
     pos=home.index('</section>',home.index('<section id="'+marker+'"'))
@@ -142,7 +121,7 @@ def archive(year=None):
             route={'provider':'Solution providers','implementer':'Implementers'}.get(route,route)
             profile=f"winners/{y}/"+re.sub('[^a-z0-9]+','-',name.lower()).strip('-')
             page(profile,html.escape(name),html.escape(title),block('Award record',[('Award year',str(y)),('Country',country)]+([('Route',route)] if route else [])+[('Recognition',html.escape(title))],cta(years[y],'View '+str(y)+' winners',W,'All winners')),'Winner · '+str(y),(W,'Winners'))
-            body+=f'<article class="winner"><small>{country}</small><h3><a href="/{profile}/">{html.escape(name)}</a></h3><p>{html.escape(title)}</p><span>{route}</span></article>'
+            body+=f'<article class="winner"><small>{country}</small><h3><a href="./{profile}/">{html.escape(name)}</a></h3><p>{html.escape(title)}</p><span>{route}</span></article>'
         body+='</div></div>'
     return '<section>'+bar+'<div class="tools"><label>Search results<input type="search" id="search" placeholder="Name, country or award"></label>'+('' if year else '<label>Cycle<select id="cycle"><option value="">All years</option>'+''.join(f'<option>{y}</option>' for y in years)+'</select></label>')+'<output id="count"></output></div>'+body+cta(C,'2027 categories',A,'About the award')+'</section>'
 page(W,'Award winners','Explore four cycles of recognition. Each result reflects the category and country recorded in that edition.',archive(),'Results · 2023 to 2026')
@@ -160,11 +139,17 @@ page(T,'Terms & conditions','Draft for organizer review. Final terms must be con
 page(R,'Privacy policy','This notice describes the preview. The organizer must confirm the full privacy policy before collecting entries.',block('Using the preview',[('Entry drafts','Draft text and contact details are saved automatically in this browser on this device. Anyone using this browser profile may see them. Use sample data only. Clear the draft in the editor when finished. Selected files are temporary and excluded from saved drafts. Delete any downloads separately. The preview does not send entries to the award team.'),('Contact enquiries','Sending a message from your email app shares your email address and message with the team so they can respond.'),('Hosting & links','Hosting services may process technical request data. External services such as LinkedIn operate under their own privacy policies.'),('Before applications open','The final notice must describe who handles entry information, payment processing, retention periods, data transfers and privacy rights.'),('Privacy enquiries','Email <a href="mailto:info@generativeaiawards.com">info@generativeaiawards.com</a> about access, correction or deletion.')],cta(H,'Contact the team',T,'Terms & conditions')),'Draft · For review')
 page('404','Page unavailable','Return to the award or find entry information.',cta('','Home',E,'Entry guide'),'404')
 (out/'assessment-process').mkdir(exist_ok=True)
-(out/'assessment-process/index.html').write_text(relativize('<!doctype html><html lang="en"><meta charset="utf-8"><meta name="robots" content="noindex"><meta http-equiv="refresh" content="0;url=/award-criteria/#process"><title>Assessment process</title><a href="/award-criteria/#process">View the judging process</a></html>','assessment-process'))
+(out/'assessment-process/index.html').write_text('<!doctype html><html lang="en"><meta charset="utf-8"><meta name="robots" content="noindex"><meta http-equiv="refresh" content="0;url=./award-criteria/#process"><title>Assessment process</title><a href="./award-criteria/#process">View the judging process</a></html>')
 questions=''
 for i,(name,prompt) in enumerate(re.findall('<h3>(.*?)</h3><p>(.*?)</p>',part(83,87))):
     limit=[200,150,150,150,100][i]
     questions+=f'<div class="prompt"><div><span class="kicker">0{i+1} · {[35,20,15,20,10][i]} POINTS</span><h3>{name}</h3><p>{prompt}</p></div><label>{name}<textarea required rows="5" name="answer{i}" data-limit="{limit}"></textarea><output></output></label></div>'
 assert questions.count('data-limit')==5
 (out/'categories.js').write_text('const entryCategories='+json.dumps([(s,html.unescape(n)) for s,(n,_) in zip(slugs,cats)])+';')
-page(D,'Prepare your entry','Applications open on 1 January 2027. Prepare one or more projects in English, then review the estimated fees.','<script src="/categories.js"></script>'+Path('form.html').read_text().replace('QUESTIONS',questions),'Private preview · Cycle five',(E,'How to enter'))
+page(D,'Prepare your entry','Applications open on 1 January 2027. Prepare one or more projects in English, then review the estimated fees.','<script src="./categories.js"></script>'+Path('form.html').read_text().replace('QUESTIONS',questions),'Private preview · Cycle five',(E,'How to enter'))
+import runpy; runpy.run_path("voices.py")
+
+# Templates use ./ relative to dist. Resolve each emitted page from its own folder.
+from relative_paths import localize
+for page_file in out.rglob('*.html'):
+    localize(page_file, out)

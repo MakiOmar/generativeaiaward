@@ -33,6 +33,6 @@ if(mail){
 }
 const now=Date.now()
 if(now>=Date.parse('2027-01-01T00:00:00Z')&&now<Date.parse('2027-07-01T00:00:00Z')){
- for(const a of all('a[href$="/apply-now/"]'))if(/prepare|start a draft/i.test(a.textContent))a.textContent='Apply Now'
+ for(const a of all('a[href$="apply-now/index.html"]'))if(/prepare|start a draft/i.test(a.textContent))a.textContent='Apply Now'
 }
 })()

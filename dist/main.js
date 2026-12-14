@@ -21,7 +21,8 @@ function showWinners(){
    element.textContent=value;
    card.append(element);
   }
-  const heading=card.querySelector("h3"),anchor=document.createElement("a");anchor.href="./winners/2026/"+name.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/-$/,"")+"/";anchor.textContent=name;heading.replaceChildren(anchor);
+  const heading=card.querySelector("h3"),anchor=document.createElement("a");anchor.href="./winners/2026/"+name.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/-$/,"")+"/index.html";anchor.textContent=name;heading.replaceChildren(anchor);
+  if(["Dubai Municipality","Nexdata"].includes(name)){const m=document.createElement("a");m.href=anchor.getAttribute("href")+"#voices";m.textContent=name==="Nexdata"?"Read statement":"Watch video · 00:59";m.className="under";card.append(m)}
   gallery.append(card);
  }
 }
